@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Fechados - Tamaño Carta</title>
+<style>
+  @page {
+    size: letter portrait;
+    margin-top: 0.3in;
+    margin-bottom: 0.3in;
+    margin-left: 1in;
+    margin-right: 1in;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 16px;
+    background: #f2f4f7;
+    color: #111;
+  }
+
+  .panel {
+    max-width: 980px;
+    margin: 0 auto 20px auto;
+    background: #fff;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #d5dbe3;
+  }
+
+  h2 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hora-grupo {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 6px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+
+  input[type="range"] {
+    padding: 4px 0;
+    cursor: pointer;
+  }
+
+  .gen-box {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+
+  .quick-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .section-header h3,
+  .section-header h2 {
+    margin: 0;
+  }
+
+  .section-header h3 {
+    font-size: 15px;
+  }
+
+  .panel-toggle-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 5px;
+    background: #334155;
+    color: #fff;
+  }
+
+  .panel-toggle-btn.open {
+    background: #1d4ed8;
+  }
+
+  .collapsible-box.collapsed,
+  .collapsible-body.collapsed,
+  .oculto {
+    display: none !important;
+  }
+
+  .quick-hint {
+    font-size: 12px;
+    color: #334155;
+    margin-bottom: 10px;
+  }
+
+  .quick-mode-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e3a8a;
+  }
+
+  .quick-mode-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .quick-mode-row input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .quick-prod-wrap {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.15);
+  }
+
+  button.quick-prod {
+    background: #1e40af;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 0;
+    font-size: 13px;
+  }
+
+  button.quick-prod:hover {
+    background: #1d4ed8;
+  }
+
+  button.quick-prod.has-items {
+    background: #0f766e;
+  }
+
+  button.pencil-btn {
+    background: #dbeafe;
+    color: #1e3a8a;
+    padding: 0 9px;
+    border-radius: 0;
+    font-size: 13px;
+    border-left: 1px solid rgba(30, 58, 138, 0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  button.pencil-btn:hover {
+    background: #bfdbfe;
+  }
+
+  button.pencil-btn.has-custom-date {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .style-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .toolbar-date {
+    min-width: 190px;
+  }
+
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  button {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    background: #1d4ed8;
+    color: #fff;
+  }
+
+  button.sec {
+    background: #475569;
+  }
+
+  button.danger {
+    background: #b91c1c;
+  }
+
+  button.print-btn {
+    background: #0f766e;
+  }
+
+  .admin-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+
+  .prod-list {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .prod-chip {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .msg-ok {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #0f766e;
+    min-height: 18px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 380px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  .print-area {
+    max-width: 8.5in;
+    margin: 0 auto;
+  }
+
+  .page {
+    width: 8.5in;
+    min-height: 11in;
+    padding: 0.3in 1in;
+    margin: 0 auto 20px auto;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.1in;
+  }
+
+  .etiqueta {
+    border: 2px solid #111;
+    border-radius: 6px;
+    padding: 8px 12px;
+    height: 3.4in;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .producto-titulo {
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.05;
+    border-bottom: 2px solid #111;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    width: 100%;
+    white-space: nowrap;
+    outline: none;
+  }
+
+  .producto-titulo:focus {
+    background: #eff6ff;
+    border-radius: 4px;
+  }
+
+  .fechas {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    width: 100%;
+    padding: 2px 0;
+  }
+
+  .fecha-linea {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 900;
+    line-height: 1.05;
+    width: 100%;
+    white-space: nowrap;
+    outline: none;
+  }
+
+  .fecha-linea:focus {
+    background: #eff6ff;
+    border-radius: 4px;
+  }
+
+  .ampm-toggle {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    margin-left: 0.25em;
+  }
+
+  .ampm-toggle:hover {
+    background: #fef08a;
+    border-radius: 3px;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .print-area {
+      max-width: none;
+      margin: 0;
+    }
+
+    .page {
+      width: auto;
+      min-height: auto;
+      height: 10.4in;
+      margin: 0;
+      padding: 0;
+      border: none;
+      gap: 0.08in;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .etiqueta {
+      height: 3.41in;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="panel no-print">
+  <div class="section-header">
+    <h2>Control de Etiquetas de Fechado</h2>
+    <button type="button" class="panel-toggle-btn" id="btnToggleGenerar" onclick="alternarPanel('generar', true)">
+      Abrir Generar Etiquetas
+    </button>
+  </div>
+
+  <div class="toolbar-row">
+    <div class="toolbar-date">
+      <label for="fechaRapida">Fecha para etiquetas (cualquiera)</label>
+      <input type="date" id="fechaRapida" onchange="sincronizarFecha('rapida')">
+    </div>
+    <button class="print-btn" onclick="imprimirHoja()">Imprimir</button>
+    <button class="sec" onclick="usarHoy()">Poner Fecha de Hoy</button>
+    <button class="danger" onclick="limpiarHoja()">Limpiar Hoja</button>
+  </div>
+
+  <div class="gen-box collapsible-box collapsed" id="panelGenerarBox">
+    <div class="section-header">
+      <h3>Generar Etiquetas de Fechado (Hasta 3 por Hoja Carta)</h3>
+      <button type="button" class="panel-toggle-btn open" id="btnToggleGenerarInside" onclick="alternarPanel('generar', false)">
+        Ocultar Panel
+      </button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="selectProducto">Producto</label>
+        <select id="selectProducto" onchange="cargarProductoSeleccionado()"></select>
+      </div>
+      <div>
+        <label for="modoEtiqueta">Líneas en la etiqueta</label>
+        <select id="modoEtiqueta" onchange="sincronizarVisibilidadCampos()">
+          <option value="suv" selected>S, U, V (Clásico)</option>
+          <option value="iv">Solo Ingreso (I) y Vence (V)</option>
+        </select>
+      </div>
+      <div>
+        <label for="fechaInicio">Fecha de Inicio</label>
+        <input type="date" id="fechaInicio" onchange="sincronizarFecha('inicio')">
+      </div>
+      <div class="campo-i">
+        <label for="diasIngreso">Días de Inicio a Ingreso (I)</label>
+        <input type="number" id="diasIngreso" min="0" step="1" value="0">
+      </div>
+      <div class="campo-suv">
+        <label for="diasUso">Días de S a Uso (U)</label>
+        <input type="number" id="diasUso" min="0" step="1" value="1">
+      </div>
+      <div>
+        <label id="labelDiasVence" for="diasVence">Días a Vence (V)</label>
+        <input type="number" id="diasVence" min="0" step="1" value="2">
+      </div>
+      <div>
+        <label for="cantidadEtiquetas">Cantidad de Etiquetas</label>
+        <input type="number" id="cantidadEtiquetas" min="1" max="100" step="1" value="1">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="campo-i">
+        <label for="horaIngreso">Hora Fija I (Ingreso)</label>
+        <div class="hora-grupo">
+          <input type="text" id="horaIngreso" value="7:00" placeholder="7:00">
+          <select id="ampmIngreso">
+            <option value="AM" selected>AM</option>
+            <option value="PM">PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo-suv">
+        <label for="horaS">Hora Fija S (Sale)</label>
+        <div class="hora-grupo">
+          <input type="text" id="horaS" value="7:00" placeholder="7:00">
+          <select id="ampmS">
+            <option value="AM">AM</option>
+            <option value="PM" selected>PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo-suv">
+        <label for="horaU">Hora Fija U (Uso)</label>
+        <div class="hora-grupo">
+          <input type="text" id="horaU" value="7:00" placeholder="7:00">
+          <select id="ampmU">
+            <option value="AM" selected>AM</option>
+            <option value="PM">PM</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="horaV">Hora Fija V (Vence)</label>
+        <div class="hora-grupo">
+          <input type="text" id="horaV" value="7:00" placeholder="7:00">
+          <select id="ampmV">
+            <option value="AM">AM</option>
+            <option value="PM" selected>PM</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button onclick="agregarEtiquetas()">Agregar a Hoja</button>
+    </div>
+  </div>
+
+  <div class="quick-box" id="panelRapidoBox">
+    <div class="section-header">
+      <h3>Productos Guardados — 1 Clic</h3>
+      <div class="btns" style="margin:0;">
+        <button type="button" class="panel-toggle-btn" id="btnToggleAdminTop" onclick="alternarPanel('admin', true)">
+          Gestionar Productos
+        </button>
+        <button type="button" class="panel-toggle-btn" id="btnToggleEstiloTop" onclick="alternarPanel('estilo', true)">
+          Ajustes Tamaño
+        </button>
+      </div>
+    </div>
+    <div class="quick-hint">Cada toque añade 1 etiqueta. En los productos de Ingreso/Vence (I/V) toca el ✏️ para poner el día en que ingresaron.</div>
+    <div class="quick-mode-row">
+      <label>
+        <input type="checkbox" id="imprimirAlClicRapido" onchange="guardarEstado()">
+        Imprimir automáticamente al tocar un producto
+      </label>
+    </div>
+    <div class="quick-btns" id="botonesRapidosProductos"></div>
+  </div>
+
+  <div class="style-box collapsible-box collapsed" id="panelEstiloBox">
+    <div class="section-header">
+      <h3>Ajustes Manuales de Tamaño y Separación</h3>
+      <button type="button" class="panel-toggle-btn open" id="btnToggleEstilo" onclick="alternarPanel('estilo', false)">
+        Ocultar Ajustes
+      </button>
+    </div>
+    <div class="collapsible-body" id="cuerpoEstilo">
+      <div class="grid">
+        <div>
+          <label for="tamanoLetra">Tamaño de Letra: <span id="valTamano">32</span> px</label>
+          <input type="range" id="tamanoLetra" min="14" max="80" step="1" value="32" oninput="actualizarEstiloManual()">
+        </div>
+        <div>
+          <label for="espacioLetras">Separación Letras / Guiones: <span id="valLetras">2</span> px</label>
+          <input type="range" id="espacioLetras" min="0" max="18" step="0.5" value="2" oninput="actualizarEstiloManual()">
+        </div>
+        <div>
+          <label for="espacioLineas">Separación entre Líneas: <span id="valLineas">8</span> px</label>
+          <input type="range" id="espacioLineas" min="0" max="36" step="1" value="8" oninput="actualizarEstiloManual()">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="sec" onclick="restablecerEstilos()">Restablecer Tamaño y Separación</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-box collapsible-box collapsed" id="panelAdminBox">
+    <div class="section-header">
+      <h2>Panel de Administrador (Productos, Días y Horas Fijas)</h2>
+      <button type="button" class="panel-toggle-btn open" id="btnToggleAdmin" onclick="alternarPanel('admin', false)">
+        Ocultar Panel
+      </button>
+    </div>
+    <div class="collapsible-body" id="cuerpoAdmin">
+      <div class="grid">
+        <div>
+          <label for="adminNombre">Nombre del Producto</label>
+          <input type="text" id="adminNombre" placeholder="Ej. Pan Croissant">
+        </div>
+        <div>
+          <label for="adminModo">Líneas en la etiqueta</label>
+          <select id="adminModo" onchange="sincronizarVisibilidadCampos()">
+            <option value="suv" selected>S, U, V (Clásico)</option>
+            <option value="iv">Solo Ingreso (I) y Vence (V)</option>
+          </select>
+        </div>
+        <div class="campo-i">
+          <label for="adminFechaIngreso">Fecha de Ingreso (opcional)</label>
+          <input type="date" id="adminFechaIngreso">
+        </div>
+        <div>
+          <label for="adminCantidad">Cantidad Base (Etiquetas)</label>
+          <input type="number" id="adminCantidad" min="1" max="100" step="1" value="1">
+        </div>
+        <div class="campo-i">
+          <label for="adminDiasIngreso">Días → Ingreso (I)</label>
+          <input type="number" id="adminDiasIngreso" min="0" step="1" value="0">
+        </div>
+        <div class="campo-suv">
+          <label for="adminDiasUso">Días S → Uso (U)</label>
+          <input type="number" id="adminDiasUso" min="0" step="1" value="1">
+        </div>
+        <div>
+          <label id="labelAdminDiasVence" for="adminDiasVence">Días → Vence (V)</label>
+          <input type="number" id="adminDiasVence" min="0" step="1" value="2">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="campo-i">
+          <label for="adminHoraIngreso">Hora I (Ingreso)</label>
+          <div class="hora-grupo">
+            <input type="text" id="adminHoraIngreso" value="7:00" placeholder="7:00">
+            <select id="adminAmPmIngreso">
+              <option value="AM" selected>AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo-suv">
+          <label for="adminHoraS">Hora S (Sale)</label>
+          <div class="hora-grupo">
+            <input type="text" id="adminHoraS" value="7:00" placeholder="7:00">
+            <select id="adminAmPmS">
+              <option value="AM">AM</option>
+              <option value="PM" selected>PM</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo-suv">
+          <label for="adminHoraU">Hora U (Uso)</label>
+          <div class="hora-grupo">
+            <input type="text" id="adminHoraU" value="7:00" placeholder="7:00">
+            <select id="adminAmPmU">
+              <option value="AM" selected>AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="adminHoraV">Hora V (Vence)</label>
+          <div class="hora-grupo">
+            <input type="text" id="adminHoraV" value="7:00" placeholder="7:00">
+            <select id="adminAmPmV">
+              <option value="AM">AM</option>
+              <option value="PM" selected>PM</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="sec" onclick="prepararNuevoProducto()">Limpiar para Nuevo Producto</button>
+        <button onclick="guardarProductoAdmin()">Guardar / Actualizar Producto</button>
+        <button class="danger" onclick="borrarProductoAdmin()">Eliminar Producto</button>
+      </div>
+      <div class="msg-ok" id="msgAdmin"></div>
+      <div class="prod-list" id="listaProductosAdmin"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop no-print" id="modalFechaIngreso" onclick="cerrarModalFechaIngreso(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 style="margin:0 0 8px 0;">Fecha de Ingreso (I)</h3>
+    <div id="modalProductoNombre" style="font-size:13px; color:#334155; margin-bottom:10px;"></div>
+    <label for="inputModalFechaIngreso">Día en que ingresó el producto</label>
+    <input type="date" id="inputModalFechaIngreso">
+    <div class="btns">
+      <button type="button" onclick="guardarFechaIngresoModal()">Guardar Fecha</button>
+      <button type="button" class="sec" onclick="limpiarFechaIngresoModal()">Usar Fecha General</button>
+      <button type="button" class="danger" onclick="cerrarModalFechaIngreso()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="print-area" id="printArea"></div>
+
+<script>
+  const STORAGE_KEY_PRODS = 'fechados_productos_v9';
+  const STORAGE_KEY_ITEMS = 'fechados_items_v4';
+  const STORAGE_KEY_STYLE = 'fechados_estilo_v1';
+  const STORAGE_KEY_UI = 'fechados_ui_v3';
+
+  const productosDefault = [
+    { nombre: 'Pan Croissant', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Pan potato', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Pan muffin', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Pan baby', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Tocino', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Panqueques', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Jamon', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'AM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Plátano', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Tortilla maíz', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Tortilla harina', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Limones', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 6, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Mezcla', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 4, diasVence: 6, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Huevo', modo: 'iv', fechaIngreso: '2026-12-29', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 21, horaIngreso: '7:00', ampmIngreso: 'PM', horaS: '7:00', ampmS: 'PM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' },
+    { nombre: 'Guacamole', modo: 'suv', fechaIngreso: '', cantidadDefault: 1, diasIngreso: 0, diasUso: 1, diasVence: 2, horaIngreso: '7:00', ampmIngreso: 'AM', horaS: '7:00', ampmS: 'AM', horaU: '7:00', ampmU: 'AM', horaV: '7:00', ampmV: 'PM' }
+  ];
+
+  const estiloDefault = {
+    tamanoLetra: 32,
+    espacioLetras: 2,
+    espacioLineas: 8
+  };
+
+  const uiDefault = {
+    generarAbierto: false,
+    adminAbierto: false,
+    estiloAbierto: false,
+    imprimirAlClicRapido: false
+  };
+
+  let productos = [];
+  let items = [];
+  let estilo = { ...estiloDefault };
+  let uiState = { ...uiDefault };
+  let productoEditandoFecha = '';
+
+  function normalizarHora(valorHora) {
+    const limpio = String(valorHora ?? '').trim();
+    if (!limpio) return '7:00';
+    const match = limpio.match(/^(\d{1,2})(?::(\d{1,2}))?$/);
+    if (match) {
+      const h = Math.min(12, Math.max(1, parseInt(match[1], 10) || 7));
+      const m = match[2] !== undefined ? String(Math.min(59, Math.max(0, parseInt(match[2], 10) || 0))).padStart(2, '0') : '00';
+      return `${h}:${m}`;
+    }
+    return limpio;
+  }
+
+  function normalizarAmPm(valor, fallback = 'AM') {
+    const upper = String(valor ?? '').trim().toUpperCase();
+    if (upper === 'PM' || upper === 'AM') return upper;
+    return fallback;
+  }
+
+  function normalizarModo(valor) {
+    const m = String(valor ?? '').trim().toLowerCase();
+    if (m === 'iv') return 'iv';
+    return 'suv';
+  }
+
+  function normalizarDiasVence(valor, fallback = 2) {
+    if (valor === '' || valor === null || valor === undefined) return fallback;
+    const n = parseInt(valor, 10);
+    return Number.isNaN(n) ? fallback : Math.max(0, n);
+  }
+
+  function normalizarFechaIso(valor) {
+    const str = String(valor ?? '').trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(str) ? str : '';
+  }
+
+  function normalizarProducto(p) {
+    return {
+      nombre: String(p?.nombre ?? '').trim(),
+      modo: normalizarModo(p?.modo),
+      fechaIngreso: normalizarFechaIso(p?.fechaIngreso),
+      cantidadDefault: Math.min(100, Math.max(1, parseInt(p?.cantidadDefault ?? p?.cantidad ?? 1, 10) || 1)),
+      diasIngreso: Math.max(0, parseInt(p?.diasIngreso, 10) || 0),
+      diasUso: Math.max(0, parseInt(p?.diasUso, 10) || 0),
+      diasVence: normalizarDiasVence(p?.diasVence, 2),
+      horaIngreso: normalizarHora(p?.horaIngreso ?? p?.horaS ?? '7:00'),
+      ampmIngreso: normalizarAmPm(p?.ampmIngreso ?? p?.ampmS, 'AM'),
+      horaS: normalizarHora(p?.horaS ?? p?.hora ?? '7:00'),
+      ampmS: normalizarAmPm(p?.ampmS ?? p?.ampm, 'PM'),
+      horaU: normalizarHora(p?.horaU ?? p?.hora ?? '7:00'),
+      ampmU: normalizarAmPm(p?.ampmU ?? p?.ampm, 'AM'),
+      horaV: normalizarHora(p?.horaV ?? p?.hora ?? '7:00'),
+      ampmV: normalizarAmPm(p?.ampmV ?? p?.ampm, 'PM')
+    };
+  }
+
+  function normalizarLineaFecha(prefijo, valor) {
+    const limpio = String(valor ?? '').trim();
+    const regexPrefijo = new RegExp(`^${prefijo}\\s*=\\s*`, 'i');
+    const sinPrefijo = limpio.replace(regexPrefijo, '').trim();
+    if (!sinPrefijo) return `${prefijo} = 7:00 AM`;
+
+    const matchHora = sinPrefijo.match(/^(.*?)(\b(?:AM|PM)\b)\s*$/i);
+    const jornada = matchHora ? matchHora[2].toUpperCase() : 'AM';
+    const cuerpo = (matchHora ? matchHora[1] : sinPrefijo).trim();
+
+    const matchFechaHora = cuerpo.match(/^(\d{1,2})-(\d{1,2})-(\d{4})\s+(.+)$/);
+    if (matchFechaHora) {
+      const dd = matchFechaHora[1].padStart(2, '0');
+      const mm = matchFechaHora[2].padStart(2, '0');
+      const yyyy = matchFechaHora[3];
+      const hora = matchFechaHora[4].trim();
+      return `${prefijo} = ${dd}-${mm}-${yyyy} ${hora} ${jornada}`;
+    }
+
+    return `${prefijo} = ${cuerpo} ${jornada}`;
+  }
+
+  function normalizarItem(it) {
+    return {
+      producto: String(it?.producto ?? '').trim(),
+      modo: normalizarModo(it?.modo),
+      i: normalizarLineaFecha('I', it?.i),
+      s: normalizarLineaFecha('S', it?.s),
+      u: normalizarLineaFecha('U', it?.u),
+      v: normalizarLineaFecha('V', it?.v)
+    };
+  }
+
+  function init() {
+    const savedProds =
+      localStorage.getItem(STORAGE_KEY_PRODS) ||
+      localStorage.getItem('fechados_productos_v6') ||
+      localStorage.getItem('fechados_productos_v3') ||
+      localStorage.getItem('fechados_productos_v2');
+    const parsedProds = savedProds ? JSON.parse(savedProds) : productosDefault.slice();
+    productos = Array.isArray(parsedProds) && parsedProds.length
+      ? parsedProds.map(normalizarProducto)
+      : productosDefault.slice();
+
+    const savedItems =
+      localStorage.getItem(STORAGE_KEY_ITEMS) ||
+      localStorage.getItem('fechados_items_v1');
+    const parsedItems = savedItems ? JSON.parse(savedItems) : [];
+    items = Array.isArray(parsedItems) ? parsedItems.map(normalizarItem) : [];
+
+    const savedStyle = localStorage.getItem(STORAGE_KEY_STYLE);
+    estilo = savedStyle ? { ...estiloDefault, ...JSON.parse(savedStyle) } : { ...estiloDefault };
+
+    const savedUi = localStorage.getItem(STORAGE_KEY_UI);
+    uiState = savedUi ? { ...uiDefault, ...JSON.parse(savedUi) } : { ...uiDefault };
+
+    document.getElementById('imprimirAlClicRapido').checked = Boolean(uiState.imprimirAlClicRapido);
+    aplicarEstadoPaneles();
+    sincronizarControlesEstilo();
+    if (!document.getElementById('fechaInicio').value && !document.getElementById('fechaRapida').value) {
+      usarHoy();
+    }
+    renderProductos(productos[0].nombre);
+    renderHoja();
+  }
+
+  function guardarEstado() {
+    uiState.imprimirAlClicRapido = Boolean(document.getElementById('imprimirAlClicRapido').checked);
+    localStorage.setItem(STORAGE_KEY_PRODS, JSON.stringify(productos));
+    localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
+    localStorage.setItem(STORAGE_KEY_STYLE, JSON.stringify(estilo));
+    localStorage.setItem(STORAGE_KEY_UI, JSON.stringify(uiState));
+  }
+
+  function sincronizarFecha(origen) {
+    const inputRapida = document.getElementById('fechaRapida');
+    const inputInicio = document.getElementById('fechaInicio');
+    if (origen === 'rapida') {
+      inputInicio.value = inputRapida.value;
+    } else {
+      inputRapida.value = inputInicio.value;
+    }
+  }
+
+  function obtenerFechaBaseActiva() {
+    const inputRapida = document.getElementById('fechaRapida');
+    const inputInicio = document.getElementById('fechaInicio');
+    const elegida = inputRapida.value || inputInicio.value;
+    if (elegida) {
+      inputRapida.value = elegida;
+      inputInicio.value = elegida;
+      return elegida;
+    }
+    usarHoy();
+    return inputInicio.value;
+  }
+
+  function abrirModalFechaIngreso(nombreProducto) {
+    const prod = productos.find(p => p.nombre === nombreProducto);
+    if (!prod) return;
+    productoEditandoFecha = prod.nombre;
+    document.getElementById('modalProductoNombre').textContent = `Producto: ${prod.nombre} (Solo Ingreso y Vence)`;
+    document.getElementById('inputModalFechaIngreso').value = prod.fechaIngreso || obtenerFechaBaseActiva();
+    document.getElementById('modalFechaIngreso').classList.add('open');
+  }
+
+  function cerrarModalFechaIngreso() {
+    productoEditandoFecha = '';
+    document.getElementById('modalFechaIngreso').classList.remove('open');
+  }
+
+  function guardarFechaIngresoModal() {
+    const prod = productos.find(p => p.nombre === productoEditandoFecha);
+    if (!prod) return;
+    prod.fechaIngreso = normalizarFechaIso(document.getElementById('inputModalFechaIngreso').value);
+    guardarEstado();
+    renderProductos(prod.nombre);
+    cerrarModalFechaIngreso();
+  }
+
+  function limpiarFechaIngresoModal() {
+    const prod = productos.find(p => p.nombre === productoEditandoFecha);
+    if (!prod) return;
+    prod.fechaIngreso = '';
+    guardarEstado();
+    renderProductos(prod.nombre);
+    cerrarModalFechaIngreso();
+  }
+
+  function aplicarModoEnContenedor(selectorContenedor, modo, idLabelVence) {
+    const mostrarI = modo === 'iv';
+    const mostrarSUV = modo === 'suv';
+    document.querySelectorAll(`${selectorContenedor} .campo-i`).forEach(el => {
+      el.classList.toggle('oculto', !mostrarI);
+    });
+    document.querySelectorAll(`${selectorContenedor} .campo-suv`).forEach(el => {
+      el.classList.toggle('oculto', !mostrarSUV);
+    });
+    const lbl = document.getElementById(idLabelVence);
+    if (lbl) {
+      lbl.textContent = mostrarI ? 'Días de I a Vence (V)' : 'Días U → Vence (V)';
+    }
+  }
+
+  function sincronizarVisibilidadCampos() {
+    aplicarModoEnContenedor('#panelGenerarBox', normalizarModo(document.getElementById('modoEtiqueta').value), 'labelDiasVence');
+    aplicarModoEnContenedor('#panelAdminBox', normalizarModo(document.getElementById('adminModo').value), 'labelAdminDiasVence');
+  }
+
+  function aplicarEstadoPaneles() {
+    const boxGenerar = document.getElementById('panelGenerarBox');
+    const btnGenerar = document.getElementById('btnToggleGenerar');
+    boxGenerar.classList.toggle('collapsed', !uiState.generarAbierto);
+    btnGenerar.classList.toggle('open', uiState.generarAbierto);
+    btnGenerar.textContent = uiState.generarAbierto ? 'Ocultar Generar Etiquetas' : 'Abrir Generar Etiquetas';
+
+    const boxAdmin = document.getElementById('panelAdminBox');
+    const btnAdmin = document.getElementById('btnToggleAdmin');
+    const btnAdminTop = document.getElementById('btnToggleAdminTop');
+    boxAdmin.classList.toggle('collapsed', !uiState.adminAbierto);
+    btnAdmin.classList.toggle('open', uiState.adminAbierto);
+    btnAdminTop.classList.toggle('open', uiState.adminAbierto);
+    btnAdminTop.textContent = uiState.adminAbierto ? 'Ocultar Admin' : 'Gestionar Productos';
+
+    const boxEstilo = document.getElementById('panelEstiloBox');
+    const btnEstilo = document.getElementById('btnToggleEstilo');
+    const btnEstiloTop = document.getElementById('btnToggleEstiloTop');
+    boxEstilo.classList.toggle('collapsed', !uiState.estiloAbierto);
+    btnEstilo.classList.toggle('open', uiState.estiloAbierto);
+    btnEstiloTop.classList.toggle('open', uiState.estiloAbierto);
+    btnEstiloTop.textContent = uiState.estiloAbierto ? 'Ocultar Tamaño' : 'Ajustes Tamaño';
+  }
+
+  function alternarPanel(tipo, hacerScroll = false) {
+    const mapa = { generar: 'generarAbierto', admin: 'adminAbierto', estilo: 'estiloAbierto' };
+    const idBox = { generar: 'panelGenerarBox', admin: 'panelAdminBox', estilo: 'panelEstiloBox' };
+    const key = mapa[tipo];
+    if (!key) return;
+    uiState[key] = !uiState[key];
+    aplicarEstadoPaneles();
+    guardarEstado();
+    if (uiState[key] && hacerScroll) {
+      document.getElementById(idBox[tipo]).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function sincronizarControlesEstilo() {
+    document.getElementById('tamanoLetra').value = estilo.tamanoLetra;
+    document.getElementById('espacioLetras').value = estilo.espacioLetras;
+    document.getElementById('espacioLineas').value = estilo.espacioLineas;
+    document.getElementById('valTamano').textContent = estilo.tamanoLetra;
+    document.getElementById('valLetras').textContent = estilo.espacioLetras;
+    document.getElementById('valLineas').textContent = estilo.espacioLineas;
+  }
+
+  function actualizarEstiloManual() {
+    estilo.tamanoLetra = parseFloat(document.getElementById('tamanoLetra').value) || 32;
+    estilo.espacioLetras = parseFloat(document.getElementById('espacioLetras').value) || 0;
+    estilo.espacioLineas = parseFloat(document.getElementById('espacioLineas').value) || 0;
+
+    document.getElementById('valTamano').textContent = estilo.tamanoLetra;
+    document.getElementById('valLetras').textContent = estilo.espacioLetras;
+    document.getElementById('valLineas').textContent = estilo.espacioLineas;
+
+    guardarEstado();
+    aplicarEstilosEnHoja();
+  }
+
+  function restablecerEstilos() {
+    estilo = { ...estiloDefault };
+    sincronizarControlesEstilo();
+    guardarEstado();
+    aplicarEstilosEnHoja();
+  }
+
+  function aplicarEstilosEnHoja() {
+    document.querySelectorAll('.producto-titulo').forEach(el => {
+      el.style.fontSize = estilo.tamanoLetra + 'px';
+      el.style.letterSpacing = estilo.espacioLetras + 'px';
+    });
+
+    document.querySelectorAll('.fechas').forEach(box => {
+      box.style.gap = estilo.espacioLineas + 'px';
+    });
+
+    document.querySelectorAll('.fecha-linea').forEach(el => {
+      el.style.fontSize = estilo.tamanoLetra + 'px';
+      el.style.letterSpacing = estilo.espacioLetras + 'px';
+    });
+  }
+
+  function mostrarMensaje(texto) {
+    const el = document.getElementById('msgAdmin');
+    el.textContent = texto;
+    setTimeout(() => {
+      if (el.textContent === texto) el.textContent = '';
+    }, 3000);
+  }
+
+  function usarHoy() {
+    const ahora = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const val = `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}`;
+    document.getElementById('fechaInicio').value = val;
+    document.getElementById('fechaRapida').value = val;
+  }
+
+  function obtenerConteoEnHojaPorProducto() {
+    const conteo = {};
+    items.forEach(it => {
+      const clave = String(it.producto || '').trim().toLowerCase();
+      if (!clave) return;
+      conteo[clave] = (conteo[clave] || 0) + 1;
+    });
+    return conteo;
+  }
+
+  function renderProductos(nombreSeleccionar) {
+    const sel = document.getElementById('selectProducto');
+    const objetivo = nombreSeleccionar || sel.value;
+    sel.innerHTML = '';
+
+    productos.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.nombre;
+      const etiquetaModo = p.modo === 'iv' ? 'I/V' : 'S/U/V';
+      const fechaExtra = p.modo === 'iv' && p.fechaIngreso ? ` · I:${p.fechaIngreso}` : '';
+      opt.textContent = `${p.nombre} (${etiquetaModo} +${p.diasVence}d${fechaExtra})`;
+      sel.appendChild(opt);
+    });
+
+    if (objetivo && productos.some(p => p.nombre === objetivo)) {
+      sel.value = objetivo;
+    } else if (productos.length) {
+      sel.value = productos[0].nombre;
+    }
+
+    cargarProductoSeleccionado();
+    renderBotonesRapidos();
+    renderListaAdmin();
+  }
+
+  function cargarProductoSeleccionado() {
+    const nombre = document.getElementById('selectProducto').value;
+    const prod = productos.find(p => p.nombre === nombre);
+    if (prod) {
+      document.getElementById('modoEtiqueta').value = prod.modo;
+      document.getElementById('diasIngreso').value = prod.diasIngreso;
+      document.getElementById('diasUso').value = prod.diasUso;
+      document.getElementById('diasVence').value = prod.diasVence;
+      document.getElementById('horaIngreso').value = prod.horaIngreso;
+      document.getElementById('ampmIngreso').value = prod.ampmIngreso;
+      document.getElementById('horaS').value = prod.horaS;
+      document.getElementById('ampmS').value = prod.ampmS;
+      document.getElementById('horaU').value = prod.horaU;
+      document.getElementById('ampmU').value = prod.ampmU;
+      document.getElementById('horaV').value = prod.horaV;
+      document.getElementById('ampmV').value = prod.ampmV;
+
+      document.getElementById('adminNombre').value = prod.nombre;
+      document.getElementById('adminModo').value = prod.modo;
+      document.getElementById('adminFechaIngreso').value = prod.fechaIngreso || '';
+      document.getElementById('adminCantidad').value = prod.cantidadDefault;
+      document.getElementById('adminDiasIngreso').value = prod.diasIngreso;
+      document.getElementById('adminDiasUso').value = prod.diasUso;
+      document.getElementById('adminDiasVence').value = prod.diasVence;
+      document.getElementById('adminHoraIngreso').value = prod.horaIngreso;
+      document.getElementById('adminAmPmIngreso').value = prod.ampmIngreso;
+      document.getElementById('adminHoraS').value = prod.horaS;
+      document.getElementById('adminAmPmS').value = prod.ampmS;
+      document.getElementById('adminHoraU').value = prod.horaU;
+      document.getElementById('adminAmPmU').value = prod.ampmU;
+      document.getElementById('adminHoraV').value = prod.horaV;
+      document.getElementById('adminAmPmV').value = prod.ampmV;
+      sincronizarVisibilidadCampos();
+    }
+  }
+
+  function prepararNuevoProducto() {
+    if (!uiState.adminAbierto) alternarPanel('admin', false);
+    document.getElementById('adminNombre').value = '';
+    document.getElementById('adminModo').value = 'iv';
+    document.getElementById('adminFechaIngreso').value = '';
+    document.getElementById('adminCantidad').value = '1';
+    document.getElementById('adminDiasIngreso').value = '0';
+    document.getElementById('adminDiasUso').value = '1';
+    document.getElementById('adminDiasVence').value = '21';
+    document.getElementById('adminHoraIngreso').value = '7:00';
+    document.getElementById('adminAmPmIngreso').value = 'AM';
+    document.getElementById('adminHoraS').value = '7:00';
+    document.getElementById('adminAmPmS').value = 'PM';
+    document.getElementById('adminHoraU').value = '7:00';
+    document.getElementById('adminAmPmU').value = 'AM';
+    document.getElementById('adminHoraV').value = '7:00';
+    document.getElementById('adminAmPmV').value = 'PM';
+    sincronizarVisibilidadCampos();
+    document.getElementById('adminNombre').focus();
+    mostrarMensaje('Elige "Solo Ingreso (I) y Vence (V)" y pon los días (ej. 21) para calcular V automáticamente.');
+  }
+
+  function renderBotonesRapidos() {
+    const cont = document.getElementById('botonesRapidosProductos');
+    cont.innerHTML = '';
+    const conteoActual = obtenerConteoEnHojaPorProducto();
+
+    productos.forEach(p => {
+      const clave = p.nombre.trim().toLowerCase();
+      const cantidadEnHoja = conteoActual[clave] || 0;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'quick-prod-wrap';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-prod' + (cantidadEnHoja > 0 ? ' has-items' : '');
+      btn.textContent = cantidadEnHoja > 0
+        ? `+ ${p.nombre} (${cantidadEnHoja})`
+        : `+ ${p.nombre}`;
+      btn.onclick = () => agregarProductoRapido(p.nombre);
+      wrap.appendChild(btn);
+
+      if (p.modo === 'iv') {
+        const pencil = document.createElement('button');
+        pencil.type = 'button';
+        pencil.className = 'pencil-btn' + (p.fechaIngreso ? ' has-custom-date' : '');
+        pencil.title = p.fechaIngreso
+          ? `Fecha de ingreso: ${p.fechaIngreso} (clic para cambiar)`
+          : 'Poner fecha de ingreso (I)';
+        pencil.textContent = p.fechaIngreso ? `✏️ ${p.fechaIngreso.slice(5)}` : '✏️';
+        pencil.onclick = (e) => {
+          e.stopPropagation();
+          abrirModalFechaIngreso(p.nombre);
+        };
+        wrap.appendChild(pencil);
+      }
+
+      cont.appendChild(wrap);
+    });
+  }
+
+  function renderListaAdmin() {
+    const cont = document.getElementById('listaProductosAdmin');
+    cont.innerHTML = '';
+    productos.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'prod-chip';
+      if (p.modo === 'iv') {
+        const fTxt = p.fechaIngreso ? ` [I: ${p.fechaIngreso}]` : '';
+        div.textContent = `${p.nombre} [I/V]${fTxt}: I ${p.horaIngreso} ${p.ampmIngreso} → V +${p.diasVence}d (${p.horaV} ${p.ampmV})`;
+      } else {
+        div.textContent = `${p.nombre} [S/U/V]: S ${p.horaS} ${p.ampmS} (+${p.diasUso}d) → U ${p.horaU} ${p.ampmU} (+${p.diasVence}d) → V ${p.horaV} ${p.ampmV}`;
+      }
+      div.style.cursor = 'pointer';
+      div.onclick = () => {
+        document.getElementById('selectProducto').value = p.nombre;
+        cargarProductoSeleccionado();
+      };
+      cont.appendChild(div);
+    });
+  }
+
+  function guardarProductoAdmin() {
+    const nombre = document.getElementById('adminNombre').value.trim();
+    const modo = normalizarModo(document.getElementById('adminModo').value);
+    const fechaIngreso = modo === 'iv' ? normalizarFechaIso(document.getElementById('adminFechaIngreso').value) : '';
+    const cantidadDefault = Math.min(100, Math.max(1, parseInt(document.getElementById('adminCantidad').value, 10) || 1));
+    const diasIngreso = Math.max(0, parseInt(document.getElementById('adminDiasIngreso').value, 10) || 0);
+    const diasUso = Math.max(0, parseInt(document.getElementById('adminDiasUso').value, 10) || 0);
+    const diasVence = normalizarDiasVence(document.getElementById('adminDiasVence').value, 2);
+    const horaIngreso = normalizarHora(document.getElementById('adminHoraIngreso').value);
+    const ampmIngreso = normalizarAmPm(document.getElementById('adminAmPmIngreso').value, 'AM');
+    const horaS = normalizarHora(document.getElementById('adminHoraS').value);
+    const ampmS = normalizarAmPm(document.getElementById('adminAmPmS').value, 'PM');
+    const horaU = normalizarHora(document.getElementById('adminHoraU').value);
+    const ampmU = normalizarAmPm(document.getElementById('adminAmPmU').value, 'AM');
+    const horaV = normalizarHora(document.getElementById('adminHoraV').value);
+    const ampmV = normalizarAmPm(document.getElementById('adminAmPmV').value, 'PM');
+
+    if (!nombre) {
+      mostrarMensaje('Escribe primero un nombre de producto.');
+      return;
+    }
+
+    const nuevoObj = {
+      nombre,
+      modo,
+      fechaIngreso,
+      cantidadDefault,
+      diasIngreso,
+      diasUso,
+      diasVence,
+      horaIngreso,
+      ampmIngreso,
+      horaS,
+      ampmS,
+      horaU,
+      ampmU,
+      horaV,
+      ampmV
+    };
+    const idx = productos.findIndex(p => p.nombre.toLowerCase() === nombre.toLowerCase());
+    let nombreFinal = nombre;
+    if (idx >= 0) {
+      nombreFinal = productos[idx].nombre;
+      productos[idx] = { ...nuevoObj, nombre: nombreFinal };
+      mostrarMensaje(`Producto "${nombreFinal}" actualizado.`);
+    } else {
+      productos.push(nuevoObj);
+      mostrarMensaje(`Producto "${nombreFinal}" añadido.`);
+    }
+
+    guardarEstado();
+    renderProductos(nombreFinal);
+  }
+
+  function borrarProductoAdmin() {
+    const nombre = document.getElementById('adminNombre').value.trim();
+    if (!nombre || productos.length <= 1) return;
+    productos = productos.filter(p => p.nombre.toLowerCase() !== nombre.toLowerCase());
+    guardarEstado();
+    renderProductos(productos[0].nombre);
+    mostrarMensaje(`Producto "${nombre}" eliminado.`);
+  }
+
+  function parsearFechaLocal(fechaStr) {
+    const partes = fechaStr.split('-').map(Number);
+    if (partes.length === 3 && partes.every(n => !Number.isNaN(n))) {
+      return new Date(partes[0], partes[1] - 1, partes[2], 12, 0, 0);
+    }
+    const f = new Date(fechaStr);
+    f.setHours(12, 0, 0, 0);
+    return f;
+  }
+
+  function sumarDias(fecha, dias) {
+    const f = new Date(fecha.getTime());
+    f.setDate(f.getDate() + dias);
+    f.setHours(12, 0, 0, 0);
+    return f;
+  }
+
+  function formatearFechaConHora(fecha, horaTexto, ampm) {
+    const d = String(fecha.getDate()).padStart(2, '0');
+    const m = String(fecha.getMonth() + 1).padStart(2, '0');
+    const y = fecha.getFullYear();
+    const hora = normalizarHora(horaTexto);
+    const jornada = normalizarAmPm(ampm, 'AM');
+    return `${d}-${m}-${y} ${hora} ${jornada}`;
+  }
+
+  function crearEtiquetasDeProducto(prod, cantidad, fechaBaseStr, configOverride = null) {
+    if (!prod || !fechaBaseStr) return [];
+    const modo = configOverride ? configOverride.modo : prod.modo;
+    const diasIngreso = configOverride ? configOverride.diasIngreso : prod.diasIngreso;
+    const diasUso = configOverride ? configOverride.diasUso : prod.diasUso;
+    const diasVence = configOverride ? configOverride.diasVence : prod.diasVence;
+    const horaIngreso = configOverride ? configOverride.horaIngreso : prod.horaIngreso;
+    const ampmIngreso = configOverride ? configOverride.ampmIngreso : prod.ampmIngreso;
+    const horaS = configOverride ? configOverride.horaS : prod.horaS;
+    const ampmS = configOverride ? configOverride.ampmS : prod.ampmS;
+    const horaU = configOverride ? configOverride.horaU : prod.horaU;
+    const ampmU = configOverride ? configOverride.ampmU : prod.ampmU;
+    const horaV = configOverride ? configOverride.horaV : prod.horaV;
+    const ampmV = configOverride ? configOverride.ampmV : prod.ampmV;
+
+    const fechaBaseIngreso = (modo === 'iv' && prod.fechaIngreso) ? prod.fechaIngreso : fechaBaseStr;
+    const fechaBase = parsearFechaLocal(fechaBaseStr);
+    const fechaI = sumarDias(parsearFechaLocal(fechaBaseIngreso), diasIngreso);
+    const fechaS = fechaBase;
+    const fechaU = sumarDias(fechaS, diasUso);
+    const fechaV = modo === 'iv' ? sumarDias(fechaI, diasVence) : sumarDias(fechaU, diasVence);
+
+    const nuevas = [];
+    for (let i = 0; i < cantidad; i++) {
+      nuevas.push({
+        producto: prod.nombre,
+        modo,
+        i: `I = ${formatearFechaConHora(fechaI, horaIngreso, ampmIngreso)}`,
+        s: `S = ${formatearFechaConHora(fechaS, horaS, ampmS)}`,
+        u: `U = ${formatearFechaConHora(fechaU, horaU, ampmU)}`,
+        v: `V = ${formatearFechaConHora(fechaV, horaV, ampmV)}`
+      });
+    }
+    return nuevas;
+  }
+
+  function agregarProductoRapido(nombreProducto) {
+    const prod = productos.find(p => p.nombre === nombreProducto);
+    if (!prod) return;
+
+    const inicioStr = obtenerFechaBaseActiva();
+
+    const nuevas = crearEtiquetasDeProducto(prod, 1, inicioStr);
+    if (!nuevas.length) return;
+
+    items.push(...nuevas);
+    document.getElementById('selectProducto').value = prod.nombre;
+    cargarProductoSeleccionado();
+    guardarEstado();
+    renderBotonesRapidos();
+    renderHoja();
+
+    if (document.getElementById('imprimirAlClicRapido').checked) {
+      setTimeout(() => window.print(), 120);
+    }
+  }
+
+  function agregarEtiquetas() {
+    const nombre = document.getElementById('selectProducto').value;
+    const prod = productos.find(p => p.nombre === nombre);
+    const inicioStr = obtenerFechaBaseActiva();
+
+    const modo = normalizarModo(document.getElementById('modoEtiqueta').value);
+    const diasIngreso = Math.max(0, parseInt(document.getElementById('diasIngreso').value, 10) || 0);
+    const diasUso = Math.max(0, parseInt(document.getElementById('diasUso').value, 10) || 0);
+    const diasVence = normalizarDiasVence(document.getElementById('diasVence').value, 2);
+    const cantidad = Math.min(100, Math.max(1, parseInt(document.getElementById('cantidadEtiquetas').value, 10) || 1));
+
+    const horaIngreso = normalizarHora(document.getElementById('horaIngreso').value);
+    const ampmIngreso = normalizarAmPm(document.getElementById('ampmIngreso').value, 'AM');
+    const horaS = normalizarHora(document.getElementById('horaS').value);
+    const ampmS = normalizarAmPm(document.getElementById('ampmS').value, 'PM');
+    const horaU = normalizarHora(document.getElementById('horaU').value);
+    const ampmU = normalizarAmPm(document.getElementById('ampmU').value, 'AM');
+    const horaV = normalizarHora(document.getElementById('horaV').value);
+    const ampmV = normalizarAmPm(document.getElementById('ampmV').value, 'PM');
+
+    if (!prod || !nombre || !inicioStr) return;
+
+    prod.modo = modo;
+    prod.diasIngreso = diasIngreso;
+    prod.diasUso = diasUso;
+    prod.diasVence = diasVence;
+    prod.horaIngreso = horaIngreso;
+    prod.ampmIngreso = ampmIngreso;
+    prod.horaS = horaS;
+    prod.ampmS = ampmS;
+    prod.horaU = horaU;
+    prod.ampmU = ampmU;
+    prod.horaV = horaV;
+    prod.ampmV = ampmV;
+
+    const nuevas = crearEtiquetasDeProducto(prod, cantidad, inicioStr, {
+      modo, diasIngreso, diasUso, diasVence, horaIngreso, ampmIngreso, horaS, ampmS, horaU, ampmU, horaV, ampmV
+    });
+    items.push(...nuevas);
+
+    guardarEstado();
+    renderProductos(nombre);
+    renderHoja();
+  }
+
+  function imprimirHoja() {
+    window.print();
+  }
+
+  function limpiarHoja() {
+    items = [];
+    guardarEstado();
+    renderBotonesRapidos();
+    renderHoja();
+  }
+
+  function alternarAmPm(indice, campo) {
+    if (!items[indice]) return;
+    const actual = items[indice][campo];
+    const nuevaJornada = /\bPM\b/i.test(actual) ? 'AM' : 'PM';
+    items[indice][campo] = actual.replace(/\b(?:AM|PM)\b/i, nuevaJornada);
+    guardarEstado();
+    renderHoja();
+  }
+
+  function guardarEdicionDirecta(indice, campo, elemento) {
+    if (!items[indice]) return;
+    const prefijo = campo.toUpperCase();
+    items[indice][campo] = normalizarLineaFecha(prefijo, elemento.innerText.trim());
+    guardarEstado();
+  }
+
+  function construirContenidoLineaFecha(indiceReal, campo, textoCompleto) {
+    const normalizado = normalizarLineaFecha(campo.toUpperCase(), textoCompleto);
+    const match = normalizado.match(/^(.*?)(\b(?:AM|PM)\b)\s*$/i);
+
+    const linea = document.createElement('div');
+    linea.className = 'fecha-linea';
+    linea.contentEditable = 'true';
+
+    if (match) {
+      const parteBase = match[1];
+      const jornada = match[2].toUpperCase();
+
+      const spanBase = document.createElement('span');
+      spanBase.textContent = parteBase;
+
+      const spanAmPm = document.createElement('span');
+      spanAmPm.className = 'ampm-toggle';
+      spanAmPm.contentEditable = 'false';
+      spanAmPm.title = 'Clic para cambiar AM / PM';
+      spanAmPm.textContent = jornada;
+      spanAmPm.addEventListener('click', (e) => {
+        e.stopPropagation();
+        alternarAmPm(indiceReal, campo);
+      });
+
+      linea.appendChild(spanBase);
+      linea.appendChild(spanAmPm);
+    } else {
+      linea.textContent = normalizado;
+    }
+
+    linea.addEventListener('blur', () => {
+      guardarEdicionDirecta(indiceReal, campo, linea);
+      renderHoja();
+    });
+
+    return linea;
+  }
+
+  function renderHoja() {
+    const area = document.getElementById('printArea');
+    area.innerHTML = '';
+
+    for (let i = 0; i < items.length; i += 3) {
+      const page = document.createElement('div');
+      page.className = 'page';
+
+      const grupo = items.slice(i, i + 3);
+      grupo.forEach((it, offset) => {
+        const idxReal = i + offset;
+        const normalizado = normalizarItem(it);
+        items[idxReal] = normalizado;
+
+        const et = document.createElement('div');
+        et.className = 'etiqueta';
+
+        const titulo = document.createElement('div');
+        titulo.className = 'producto-titulo';
+        titulo.contentEditable = 'true';
+        titulo.textContent = normalizado.producto;
+        titulo.addEventListener('input', () => {
+          items[idxReal].producto = titulo.innerText.trim();
+          guardarEstado();
+          renderBotonesRapidos();
+        });
+
+        const fechas = document.createElement('div');
+        fechas.className = 'fechas';
+
+        const camposActivos = normalizado.modo === 'iv' ? ['i', 'v'] : ['s', 'u', 'v'];
+
+        camposActivos.forEach(campo => {
+          const linea = construirContenidoLineaFecha(idxReal, campo, normalizado[campo]);
+          fechas.appendChild(linea);
+        });
+
+        et.appendChild(titulo);
+        et.appendChild(fechas);
+        page.appendChild(et);
+      });
+
+      area.appendChild(page);
+    }
+
+    aplicarEstilosEnHoja();
+  }
+
+  window.addEventListener('beforeprint', aplicarEstilosEnHoja);
+
+  init();
+</script>
+</body>
+</html>
